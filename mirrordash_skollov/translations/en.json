@@ -1,0 +1,11 @@
+{
+  "title": "School holidays",
+  "not_found": "No school holiday calendar for “{kommun}” on skollov.nu.",
+  "check_kommun": "Check the municipality in the module's settings.",
+  "offline": "Couldn't fetch the holidays from skollov.nu.",
+  "retry": "Trying again in a while.",
+  "stale": "Next school year's holidays aren't on skollov.nu yet.",
+  "cached": "Can't reach skollov.nu: showing dates saved on {date}.",
+  "ended": "The holiday calendar has run out",
+  "ended_hint": "skollov.nu has no dates for the new school year yet. They show up here by themselves when published."
+}

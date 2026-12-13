@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skollov",
+  "description": "Countdown to the next Swedish school holiday, with dates from skollov.nu.",
+  "requires_mirrordash": "0.21",
+  "type": "object",
+  "properties": {
+    "kommun": {
+      "type": "string",
+      "default": "Huddinge",
+      "title": "Municipality",
+      "description": "The kommun whose school holidays are shown, as named on skollov.nu.",
+      "help": "Written as you would, e.g. Upplands Väsby or Göteborg; the module turns it into skollov.nu's address (upplands-vasby, goteborg).",
+      "minLength": 1
+    },
+    "show_upcoming": {
+      "type": "boolean",
+      "default": true,
+      "title": "Show Holidays to Come",
+      "description": "A short list of the holidays after the next one."
+    },
+    "max_upcoming": {
+      "type": "integer",
+      "format": "slider",
+      "minimum": 1,
+      "maximum": 6,
+      "default": 3,
+      "title": "Holidays in the List",
+      "description": "How many holidays to come are listed.",
+      "show_if": {"show_upcoming": [true]}
+    },
+    "include_weekend_before": {
+      "type": "boolean",
+      "default": true,
+      "title": "Count the Weekend Before",
+      "description": "A holiday that starts on a Monday counts from the Saturday before."
+    },
+    "show_length": {
+      "type": "boolean",
+      "default": true,
+      "title": "Show Length",
+      "description": "The holiday's length after its name, e.g. Sportlov (7 dagar)."
+    },
+    "show_dates": {
+      "type": "boolean",
+      "default": false,
+      "title": "Show Dates",
+      "description": "A line with the first or last free day under the countdown."
+    },
+    "summer_sun_until": {
+      "type": "string",
+      "default": "08-20",
+      "title": "Summer Sun Until",
+      "description": "The last day (MM-DD) the summer sun is shown when no newer dates are published.",
+      "pattern": "(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])",
+      "pattern_message": "Write it as MM-DD, e.g. 08-20.",
+      "group": "Advanced"
+    },
+    "stale_warning_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365,
+      "default": 30,
+      "title": "Warn Days Ahead",
+      "description": "Days before the calendar runs out (without a summer start) that a warning is shown.",
+      "group": "Advanced"
+    },
+    "calendar_url": {
+      "type": "string",
+      "default": "",
+      "title": "Calendar Address",
+      "description": "Optional: another iCalendar address to read instead of skollov.nu's for the kommun.",
+      "group": "Advanced"
+    }
+  },
+  "required": ["kommun"],
+  "exposes": {
+    "days_to_next": {"type": "sensor", "title": "Days to next holiday", "unit": "d"},
+    "next_holiday": {"type": "sensor", "title": "Next holiday"},
+    "on_holiday": {"type": "binary_sensor", "title": "School holiday"}
+  }
+}

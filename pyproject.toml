@@ -1,0 +1,33 @@
+[project]
+name = "mirrordash-skollov"
+version = "0.1.0"
+description = "Countdown to the next Swedish school holiday, with dates from skollov.nu"
+requires-python = ">=3.14"
+license = "MIT"  # LICENSE: yours to change; the template it came from asks nothing (MIT-0)
+license-files = ["LICENSE"]
+authors = [
+    { name = "htilly" }
+]
+# The mirror provides the rest (rendering, fetch, translations); add only what else plugin.py imports
+dependencies = []
+
+[project.entry-points."mirrordash.modules"]
+mirrordash_skollov = "mirrordash_skollov.plugin:SkollovModule"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    # The template tests render widget.html as the mirror does
+    "jinja2==3.1.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mirrordash_skollov"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"

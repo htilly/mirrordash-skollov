@@ -1,0 +1,11 @@
+{
+  "title": "Skollov",
+  "not_found": "Hittade ingen lovkalender för ”{kommun}” på skollov.nu.",
+  "check_kommun": "Kontrollera kommunen i modulens inställningar.",
+  "offline": "Kunde inte hämta lovdatum från skollov.nu.",
+  "retry": "Försöker igen om en stund.",
+  "stale": "Lovdatum för nästa läsår finns inte på skollov.nu än.",
+  "cached": "Når inte skollov.nu – visar sparade datum från {date}.",
+  "ended": "Lovkalendern är slut",
+  "ended_hint": "skollov.nu har inga lovdatum för det nya läsåret än. De dyker upp här av sig själva när de publiceras."
+}
