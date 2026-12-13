@@ -17,6 +17,9 @@ What it shows:
 - A note when next year's dates aren't published yet, or when skollov.nu can't be reached and older saved
   dates are shown.
 
+Each holiday has its emoji (🍂 🎄 ⛷️ 🐣 ☀️), in colour on any mirror: they are drawn from images in the module, so
+the mirror needs no emoji font. Prefer the mirror's calm white line icons? Set **Look** to *Icons*.
+
 The texts on the mirror are Swedish, as the holidays are.
 
 ## Setup
@@ -29,6 +32,7 @@ The texts on the mirror are Swedish, as the holidays are.
 
 | Setting | Default | What it does |
 | :--- | :--- | :--- |
+| Look | Emoji | Colour emoji, or the mirror's white line icons. |
 | Municipality | Huddinge | The kommun whose holidays are shown. |
 | Show Holidays to Come | on | The list below the countdown. |
 | Holidays in the List | 3 | How many lov the list shows. |
@@ -61,4 +65,5 @@ uvx mirrordash-sdk validate .
 
 `mirrordash_skollov/core.py` holds the logic (reading the calendar, the countdown, the Swedish words) and is
 tested against a real skollov.nu feed in `mirrordash_skollov/preview/huddinge.ics`, which is also the admin
-page's preview. Ported from [MMM-Skollov](https://github.com/htilly/MMM-Skollov), its MagicMirror² sibling.
+page's preview. The emoji are [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0, see
+`mirrordash_skollov/emoji/LICENSE.md`). Ported from [MMM-Skollov](https://github.com/htilly/MMM-Skollov), its MagicMirror² sibling.

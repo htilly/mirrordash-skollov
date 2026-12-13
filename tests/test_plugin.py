@@ -161,7 +161,30 @@ async def test_the_rendered_countdown():
     html = render_widget(**await render_on(make_module(), "2027-03-01"))
     assert "Det är sportlov (7 dagar)!" in html
     assert html.count("skollov-seg skollov-seg--lit") == 5
-    assert 'data-lucide="mountain-snow"' in html
+
+
+def test_every_emoji_is_shipped_and_has_no_script_or_link():
+    codes = {e for _, _, e in core.TYPES.values()} | {core.OTHER_EMOJI, core.PARTY, core.CHEER, core.WAVE}
+    assert codes <= set(plugin.EMOJI)
+    for svg in plugin.EMOJI.values():
+        assert svg.startswith("<svg") and "<script" not in svg and "href" not in svg and " on" not in svg
+
+
+@pytest.mark.asyncio
+async def test_emoji_is_the_default_look():
+    html = render_widget(**await render_on(make_module(), "2027-03-05"))  # sportlov's last day
+    assert html.count('class="skollov-emoji skollov-icon"') == 1
+    assert plugin.EMOJI["26f7"] in html  # ⛷️ in the hero
+    assert plugin.EMOJI["1f973"] in html  # 🥳 after "sista dagen!"
+    assert plugin.EMOJI["1f423"] in html  # 🐣 in the list
+    assert "data-lucide=\"mountain-snow\"" not in html
+
+
+@pytest.mark.asyncio
+async def test_the_icon_look_has_no_emoji():
+    html = render_widget(**await render_on(make_module(layout="icons"), "2027-03-05"))
+    assert 'data-lucide="mountain-snow"' in html and 'data-lucide="egg"' in html
+    assert "skollov-emoji" not in html.split("<style>")[0]
 
 
 def test_heading_text_replaces_the_title():

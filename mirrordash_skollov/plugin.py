@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from mirrordash_skollov import core
 
@@ -10,6 +11,13 @@ HEADERS = {"User-Agent": "mirrordash-skollov (MirrorDash module; fetches at most
            "Accept": "text/calendar"}
 FETCH_EVERY = 12 * 3600  # skollov.nu's dates change a few times a year: twice a day is plenty
 CACHE_WARNING = timedelta(days=3)  # say so when the dates shown are older than this
+# Twemoji (CC-BY 4.0, emoji/LICENSE.md) as inline SVG: in colour on any mirror, with no emoji font on it
+EMOJI = {f.stem: f.read_text().strip() for f in (Path(__file__).parent / "emoji").glob("*.svg")}
+
+
+def symbol(h: core.Holiday) -> dict:
+    """What a holiday is drawn with: a Lucide icon, or its emoji (the Look setting decides)."""
+    return {"icon": h.icon, "emoji": h.emoji, "type": h.type}
 
 
 class SkollovModule:
@@ -56,15 +64,14 @@ class SkollovModule:
 
         main, bar = {}, None
         if view.state == "before":
-            main = core.phrase_before(view.next, today, show_length) | {"icon": view.next.icon, "type": view.next.type}
+            main = core.phrase_before(view.next, today, show_length) | symbol(view.next)
         elif view.state == "during":
-            main = core.phrase_during(view.current, today, show_length) | {"icon": view.current.icon,
-                                                                            "type": view.current.type}
+            main = core.phrase_during(view.current, today, show_length) | symbol(view.current)
             bar = core.bar(view.current, today)
         elif view.state == "summer":
-            main = core.phrase_summer(view.current, today) | {"icon": "sun", "type": "summer"}
+            main = core.phrase_summer(view.current, today) | symbol(view.current)
 
-        upcoming = [{"icon": h.icon, "name": core.display_name(h, show_length), "until": core.phrase_until(h, today)}
+        upcoming = [symbol(h) | {"name": core.display_name(h, show_length), "until": core.phrase_until(h, today)}
                     for h in view.upcoming]
         notes = []
         if view.stale_warning:
@@ -74,7 +81,8 @@ class SkollovModule:
             notes.append(self.text("cached", "Can't reach skollov.nu: showing dates saved on {date}.",
                                    date=core.format_short(fetched.date())))
         return self.render_template("widget.html", state=view.state, main=main, bar=bar, upcoming=upcoming,
-                                    notes=notes, show_dates=self.config["show_dates"])
+                                    notes=notes, show_dates=self.config["show_dates"], layout=self.config["layout"],
+                                    emoji=EMOJI)
 
     def error_message(self, error: str | None) -> dict:
         if error == "http 404" or error is None:

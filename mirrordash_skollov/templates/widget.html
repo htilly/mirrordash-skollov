@@ -1,3 +1,11 @@
+{# A holiday's symbol: its emoji (Twemoji, inline SVG) in the emoji look, else its Lucide icon #}
+{% macro symbol(item, cls) -%}
+{%- if layout == "emoji" -%}<span class="skollov-emoji {{ cls }}" aria-hidden="true">{{ emoji[item.emoji] | safe }}</span>
+{%- else -%}<i data-lucide="{{ item.icon }}" class="{{ cls }}"></i>{%- endif -%}
+{%- endmacro %}
+{% macro mark(code) -%}
+{%- if layout == "emoji" and code %} <span class="skollov-emoji skollov-mark" aria-hidden="true">{{ emoji[code] | safe }}</span>{% endif -%}
+{%- endmacro %}
 <div class="skollov skollov--{{ state }}">
     {% if show_header %}
     <h2 class="module-header">{{ heading or translations.get("title", "School holidays") }}</h2>
@@ -10,10 +18,10 @@
     {% elif state == "before" or state == "during" %}
         {% if main.banner %}<div class="skollov-banner text-primary">{{ main.banner }}</div>{% endif %}
         <div class="skollov-hero">
-            <i data-lucide="{{ main.icon }}" class="skollov-icon"></i>
+            {{ symbol(main, "skollov-icon") }}
             <span class="display-xl skollov-num">{{ main.big }}</span>
         </div>
-        <div class="skollov-line text-primary">{{ main.line }}</div>
+        <div class="skollov-line text-primary">{{ main.line }}{{ mark(main.mark) }}</div>
         {% if bar %}
             {% set label = bar.remaining ~ " / " ~ bar.total %}
             {% if bar.segments %}
@@ -29,9 +37,9 @@
         {% if show_dates %}<div class="skollov-sub text-secondary">{{ main.sub }}</div>{% endif %}
 
     {% elif state == "summer" %}
-        <i data-lucide="sun" class="skollov-sun"></i>
+        {{ symbol(main, "skollov-sun") }}
         <div class="skollov-title text-primary">{{ main.title }}</div>
-        <div class="skollov-line text-secondary">{{ main.line }}</div>
+        <div class="skollov-line text-secondary">{{ main.line }}{{ mark(main.mark) }}</div>
 
     {% else %}
         <div class="module-message"><i data-lucide="calendar-x"></i><span>{{ translations.get("ended", "The holiday calendar has run out") }}</span></div>
@@ -42,7 +50,7 @@
     <div class="skollov-upcoming">
         {% for h in upcoming %}
         <div class="skollov-up">
-            <i data-lucide="{{ h.icon }}"></i>
+            {{ symbol(h, "skollov-up-symbol") }}
             <span class="skollov-up-name">{{ h.name }}</span>
             <span class="skollov-up-until">{{ h.until }}</span>
         </div>
@@ -127,7 +135,14 @@ svg.skollov-sun {
     width: 100%;
 }
 .skollov-up { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-.skollov-up svg.lucide { width: 1.1rem; height: 1.1rem; flex: none; }
+.skollov-up .skollov-up-symbol, .skollov-up svg.lucide { width: 1.1rem; height: 1.1rem; flex: none; }
+
+/* Emoji: the SVG fills its box; the box is sized like the icon it replaces */
+.skollov-emoji { display: inline-flex; flex: none; line-height: 0; }
+.skollov-emoji svg { width: 100%; height: 100%; }
+span.skollov-icon { width: 3.75rem; height: 3.75rem; }
+span.skollov-sun { width: 6rem; height: 6rem; }
+.skollov-mark { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 .skollov-up-name { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .skollov-up-until { flex: none; font-variant-numeric: tabular-nums; }
 .skollov-note { font-size: 0.8rem; }

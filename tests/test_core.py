@@ -54,6 +54,18 @@ def test_dtend_over_month_and_leap_year_boundaries():
 
 # ── Reading the calendar ──
 
+def test_each_holiday_has_its_emoji_and_the_big_moments_a_mark():
+    assert [h.emoji for h in HOLIDAYS] == ["1f342", "1f384", "26f7", "1f423", "2600"]
+    sport = view("2027-02-20").next
+    assert core.phrase_before(sport, d("2027-02-26"))["mark"] == core.PARTY  # imorgon är det sportlov! 🎉
+    assert core.phrase_during(sport, d("2027-03-05"))["mark"] == core.CHEER  # sista dagen! 🥳
+    summer = view("2027-06-10").current
+    assert core.phrase_summer(summer, d("2027-06-10"))["mark"] == core.CHEER
+    assert core.phrase_summer(summer, d("2027-07-15"))["mark"] == core.WAVE
+    other = core.to_holidays([{"summary": "Studiedag", "dtstart": When(d("2027-05-14"), True, None)}])[0]
+    assert (other.icon, other.emoji) == ("party-popper", "1f389")
+
+
 def test_reads_the_real_feed():
     name, _ = core.parse_ics(FEED)
     assert name == "Skollov Huddinge 2026/2027"
@@ -123,7 +135,7 @@ def test_before_counts_down_in_days():
     v = view("2026-11-22")
     assert (v.state, v.next.type) == ("before", "christmas")
     t = core.phrase_before(v.next, d("2026-11-22"))
-    assert t == {"big": "26", "line": "dagar kvar till jullovet!", "sub": "Ledigt från fredag 18 december"}
+    assert t == {"big": "26", "line": "dagar kvar till jullovet!", "sub": "Ledigt från fredag 18 december", "mark": None}
     assert v.stale_warning is False
 
 
@@ -151,7 +163,8 @@ def test_during_counts_the_days_left_today_included():
     assert (v.state, v.current.type) == ("during", "sport")
     assert [h.type for h in v.upcoming] == ["easter", "summer"]
     t = core.phrase_during(v.current, d("2027-03-03"))
-    assert t == {"banner": "Det är sportlov!", "big": "3", "line": "lovdagar kvar", "sub": "Ledigt t.o.m. fredag 5 mars"}
+    assert t == {"banner": "Det är sportlov!", "big": "3", "line": "lovdagar kvar", "sub": "Ledigt t.o.m. fredag 5 mars",
+                 "mark": None}
     first = core.phrase_during(v.current, d("2027-02-27"))
     assert (first["banner"], first["big"]) == ("Äntligen sportlov!", "7")
     assert core.phrase_during(v.current, d("2027-03-04"))["line"] == "lovdagar kvar – imorgon är sista dagen"

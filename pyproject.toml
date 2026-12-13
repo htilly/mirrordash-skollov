@@ -31,3 +31,4 @@ packages = ["mirrordash_skollov"]
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]  # the package from this folder, also when an editable install is skipped

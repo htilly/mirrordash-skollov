@@ -104,15 +104,17 @@ def parse_ics(text: str) -> tuple[str | None, list[dict]]:
 
 # ── Holidays ──────────────────────────────────────────────────────────────────────────────────────────────
 
-# type -> (name, Lucide icon)
+# type -> (name, Lucide icon, emoji: a file in emoji/, named by its code point)
 TYPES = {
-    "autumn": ("Höstlov", "leaf"),
-    "christmas": ("Jullov", "tree-pine"),
-    "sport": ("Sportlov", "mountain-snow"),
-    "easter": ("Påsklov", "egg"),
-    "summer": ("Sommarlov", "sun"),
+    "autumn": ("Höstlov", "leaf", "1f342"),          # 🍂
+    "christmas": ("Jullov", "tree-pine", "1f384"),   # 🎄
+    "sport": ("Sportlov", "mountain-snow", "26f7"),  # ⛷️
+    "easter": ("Påsklov", "egg", "1f423"),           # 🐣
+    "summer": ("Sommarlov", "sun", "2600"),          # ☀️
 }
-OTHER_ICON = "party-popper"
+OTHER_ICON, OTHER_EMOJI = "party-popper", "1f389"  # 🎉
+# After a line, in the emoji look
+PARTY, CHEER, WAVE = "1f389", "1f973", "1f30a"  # 🎉 🥳 🌊
 
 
 @dataclass(frozen=True)
@@ -123,6 +125,7 @@ class Holiday:
     start: date
     last_day: date
     open_ended: bool  # skollov.nu's "Sommarlovet börjar": a start with no end to count towards
+    emoji: str = OTHER_EMOJI
     free_from: date | None = None  # set by compute_view: the first free day, counted towards
 
     @property
@@ -168,13 +171,13 @@ def to_holidays(events: list[dict]) -> list[Holiday]:
         last = last_day_of(start, e.get("dtend"))
         open_ended = last == start.day and (kind == "summer" or "börjar" in summary.lower())
         if kind in TYPES:
-            name, icon = TYPES[kind]
+            name, icon, emoji = TYPES[kind]
             # Keep the calendar's own word when it differs ("Vinterlov" for sportlov)
             if kind != "summer" and cleaned.lower().endswith("lov") and cleaned.lower() != name.lower():
                 name = cleaned
         else:
-            name, icon = cleaned or "Lov", OTHER_ICON
-        holidays.append(Holiday(kind, name, icon, start.day, last, open_ended))
+            name, icon, emoji = cleaned or "Lov", OTHER_ICON, OTHER_EMOJI
+        holidays.append(Holiday(kind, name, icon, start.day, last, open_ended, emoji))
     return sorted(holidays, key=lambda h: h.start)
 
 
@@ -284,10 +287,10 @@ def phrase_before(h: Holiday, today: date, show_length: bool = False) -> dict:
     length = length_suffix(h, show_length)
     sub = f"Ledigt från {format_long(h.free)}"
     if days == 1:
-        return {"big": "1", "line": f"dag kvar – imorgon är det {h.name.lower()}{length}!", "sub": sub}
+        return {"big": "1", "line": f"dag kvar – imorgon är det {h.name.lower()}{length}!", "sub": sub, "mark": PARTY}
     line = f"dagar kvar till {definite(h.name)}{length}"
     line += f" – på {WEEKDAYS[h.free.weekday()]}!" if days <= 6 else "!"
-    return {"big": str(days), "line": line, "sub": sub}
+    return {"big": str(days), "line": line, "sub": sub, "mark": None}
 
 
 def phrase_during(h: Holiday, today: date, show_length: bool = False) -> dict:
@@ -295,18 +298,20 @@ def phrase_during(h: Holiday, today: date, show_length: bool = False) -> dict:
     remaining = days_between(today, h.last_day) + 1
     name = h.name.lower() + length_suffix(h, show_length)
     banner = f"Äntligen {name}!" if today == h.free else f"Det är {name}!"
-    line = "lovdagar kvar"
+    line, mark = "lovdagar kvar", None
     if remaining == 1:
+        mark = CHEER
         line = "lovdag kvar – sista dagen!"
     elif remaining == 2:
         line = "lovdagar kvar – imorgon är sista dagen"
-    return {"banner": banner, "big": str(remaining), "line": line, "sub": f"Ledigt t.o.m. {format_long(h.last_day)}"}
+    return {"banner": banner, "big": str(remaining), "line": line, "sub": f"Ledigt t.o.m. {format_long(h.last_day)}",
+            "mark": mark}
 
 
 def phrase_summer(h: Holiday, today: date) -> dict:
     if today == h.free:
-        return {"title": f"Idag börjar {definite(h.name)}!", "line": "Äntligen – njut av ledigheten!"}
-    return {"title": "Glad sommar!", "line": "Sommarlovet är här – njut av ledigheten"}
+        return {"title": f"Idag börjar {definite(h.name)}!", "line": "Äntligen – njut av ledigheten!", "mark": CHEER}
+    return {"title": "Glad sommar!", "line": "Sommarlovet är här – njut av ledigheten", "mark": WAVE}
 
 
 def phrase_until(h: Holiday, today: date) -> str:

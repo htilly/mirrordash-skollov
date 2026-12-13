@@ -5,6 +5,14 @@
   "requires_mirrordash": "0.21",
   "type": "object",
   "properties": {
+    "layout": {
+      "type": "string",
+      "default": "emoji",
+      "enum": ["emoji", "icons"],
+      "enum_titles": ["Emoji", "Icons"],
+      "title": "Look",
+      "description": "Colour emoji for each holiday, or the mirror's white line icons."
+    },
     "kommun": {
       "type": "string",
       "default": "Huddinge",
